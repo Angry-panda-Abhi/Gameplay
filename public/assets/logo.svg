@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gameplay">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14141D"/>
+      <stop offset="1" stop-color="#08080C"/>
+    </linearGradient>
+    <linearGradient id="redSide" x1="80" y1="140" x2="256" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF3B5C"/>
+      <stop offset="1" stop-color="#D90429"/>
+    </linearGradient>
+    <linearGradient id="blueSide" x1="256" y1="140" x2="432" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#0066FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark app icon badge -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <!-- Top shoulder bumpers -->
+  <rect x="116" y="148" width="66" height="24" rx="12" fill="#FF6B81"/>
+  <rect x="330" y="148" width="66" height="24" rx="12" fill="#60A5FA"/>
+
+  <!-- Left Half (Red Controller Shell) -->
+  <path d="M 256 164 L 154 164 C 108 164 76 198 68 244 L 54 328 C 48 362 74 390 108 386 C 128 384 146 370 158 350 L 184 306 L 256 306 Z" fill="url(#redSide)"/>
+
+  <!-- Right Half (Blue Controller Shell) -->
+  <path d="M 256 164 L 358 164 C 404 164 436 198 444 244 L 458 328 C 464 362 438 390 404 386 C 384 384 366 370 354 350 L 328 306 L 256 306 Z" fill="url(#blueSide)"/>
+
+  <!-- Center seam accent -->
+  <rect x="253" y="164" width="6" height="142" fill="#0B0B10" opacity="0.35"/>
+
+  <!-- Center Menu / Start Pills -->
+  <rect x="228" y="206" width="20" height="9" rx="4.5" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="264" y="206" width="20" height="9" rx="4.5" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- Left D-Pad (+) -->
+  <rect x="142" y="202" width="24" height="72" rx="7" fill="#FFFFFF"/>
+  <rect x="118" y="226" width="72" height="24" rx="7" fill="#FFFFFF"/>
+
+  <!-- Right Action Buttons (ABXY Diamond) -->
+  <circle cx="358" cy="208" r="13.5" fill="#FFFFFF"/>
+  <circle cx="358" cy="268" r="13.5" fill="#FFFFFF"/>
+  <circle cx="328" cy="238" r="13.5" fill="#FFFFFF"/>
+  <circle cx="388" cy="238" r="13.5" fill="#FFFFFF"/>
+
+  <!-- Dual Mini Analog Sticks on lower bridge -->
+  <circle cx="212" cy="276" r="18" fill="#0B0B10" opacity="0.35"/>
+  <circle cx="212" cy="276" r="12" fill="#FFFFFF" opacity="0.95"/>
+  <circle cx="300" cy="276" r="18" fill="#0B0B10" opacity="0.35"/>
+  <circle cx="300" cy="276" r="12" fill="#FFFFFF" opacity="0.95"/>
+</svg>

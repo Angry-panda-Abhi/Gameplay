@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Gameplay</title>
+  <meta name="application-name" content="Gameplay">
+  <meta name="apple-mobile-web-app-title" content="Gameplay">
+  <meta property="og:title" content="Gameplay">
+  <meta property="og:description" content="Wireless Game Controller for PC">
+  <meta property="og:image" content="/assets/icon-512.png?v=3">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=3">
+  <link rel="shortcut icon" href="/assets/gameplay.ico">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png?v=3">
+  <link rel="manifest" href="/manifest.json?v=3">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/phone.css?v=3.7">
+</head>
+<body class="gameplay-body" oncontextmenu="return false;">
+
+  <!-- Portrait Orientation Warning -->
+  <div id="portrait-warning">
+    <img src="/assets/logo.svg?v=3" alt="Gameplay Logo" style="width:72px; height:72px; margin-bottom:14px;">
+    <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="4" y="2" width="16" height="20" rx="3"/>
+      <path d="M12 18h.01"/>
+      <path d="M19 12a7 7 0 0 1-7 7M5 12a7 7 0 0 1 7-7"/>
+    </svg>
+    <div class="warning-title">ROTATE DEVICE TO LANDSCAPE</div>
+    <div class="warning-desc">Gameplay is designed for two-handed horizontal grip</div>
+  </div>
+
+  <!-- Insecure HTTP Sensor Notice (Chrome Android requires HTTPS or PWA for motion sensors) -->
+  <div id="insecure-http-notice" style="display: none;">
+    <div class="notice-inner">
+      <span>HTTPS REQUIRED: For motion steering on mobile, open HTTPS or Install App:</span>
+      <a id="link-switch-https" href="#" class="btn-https-switch">SWITCH TO HTTPS</a>
+      <button id="btn-dismiss-http-notice" class="btn-close-notice">✕</button>
+    </div>
+  </div>
+
+  <!-- Floating Fullscreen Hint Prompt for Mobile Browsers -->
+  <div id="fullscreen-prompt" style="display: none;">
+    <button id="btn-prompt-fullscreen" class="btn-prompt-fs">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span>FULLSCREEN MODE</span>
+    </button>
+  </div>
+
+  <!-- iOS / Safari Motion Permission Modal -->
+  <div class="sensor-permission-overlay" id="sensor-permission-modal" style="display: none;">
+    <div class="sensor-box-inner">
+      <h3>ENABLE MOTION SENSORS</h3>
+      <p>Gameplay requires access to your device motion sensors for steering.</p>
+      <button class="sensor-btn-confirm" id="btn-grant-sensors">ALLOW SENSORS</button>
+    </div>
+  </div>
+
+  <!-- Screen Edge Glow Ambient Lighting Container -->
+  <div id="screen-edge-glow" class="screen-edge-glow" aria-hidden="true">
+    <div class="edge-glow edge-left" id="glow-edge-left"></div>
+    <div class="edge-glow edge-right" id="glow-edge-right"></div>
+    <div class="edge-glow edge-top" id="glow-edge-top"></div>
+    <div class="edge-glow edge-bottom" id="glow-edge-bottom"></div>
+  </div>
+
+  <!-- Main Controller Viewport -->
+  <div id="controller-root">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <!-- Left Controls: Fullscreen, Calibrate, Power -->
+      <div class="top-group left">
+        <button class="top-btn btn-square" id="btn-fullscreen" title="Toggle Fullscreen">
+          <svg id="fs-icon-enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg id="fs-icon-exit" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+        </button>
+        <button class="top-btn btn-square" id="btn-calibrate" title="Calibrate Center Angle">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+        </button>
+        <button class="top-btn btn-square" id="btn-power" title="Disconnect / Power">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+            <line x1="12" y1="2" x2="12" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center: Purple CONNECT Pill -->
+      <div class="top-group center">
+        <button class="btn-pill-connect" id="btn-connect">
+          <img src="/assets/logo.svg?v=3" alt="" style="width:16px; height:16px; flex-shrink:0;">
+          <span class="connect-dot" id="connect-dot"></span>
+          <span id="connect-label">CONNECT</span>
+        </button>
+      </div>
+
+      <!-- Right Controls: GEAR DOWN & GEAR UP -->
+      <div class="top-group right">
+        <button class="top-btn btn-rect" id="btn-gear-down">
+          <span>GEAR</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <button class="top-btn btn-rect" id="btn-gear-up">
+          <span>GEAR</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 15l-6-6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYOUT CUSTOMIZATION TOOLBAR (Top Floating Bar in Edit Mode) -->
+    <div id="layout-editor-bar" style="display: none;">
+      <div class="editor-title-wrap">
+        <span class="editor-badge">LAYOUT EDITOR</span>
+        <span class="editor-hint" id="lbl-editor-hint">Tap any button or group to resize, drag to move</span>
+      </div>
+      <div class="editor-controls-wrap">
+        <button class="btn-editor-action mini" id="btn-editor-switch-view" type="button" title="Switch between Racepad and Gamepad layout">VIEW: RACEPAD</button>
+        <div class="editor-control-item selected-item-box">
+          <label><span class="target-prefix">Target:</span> <b id="lbl-editor-target">Speed Slider</b></label>
+        </div>
+        <div class="editor-control-item">
+          <label>Size: <span id="lbl-editor-target-size">100%</span></label>
+          <input type="range" id="rng-editor-target-size" min="50" max="180" value="100">
+        </div>
+        <button class="btn-editor-action mini" id="btn-editor-reset-single" type="button" title="Reset selected control size to 100%">100%</button>
+      </div>
+      <div class="editor-actions-wrap">
+        <button class="btn-editor-action reset" id="btn-editor-reset" type="button">RESET ALL</button>
+        <button class="btn-editor-action save" id="btn-editor-save" type="button">SAVE & EXIT</button>
+      </div>
+    </div>
+
+    <!-- RACEPAD MAIN VIEW -->
+    <div id="racepad-view" class="active-view">
+
+      <!-- LEFT SIDE: H-BRAKE & CLUTCH PEDAL SLIDERS -->
+      <div class="pedals-wing left-pedals custom-movable" id="grp-pedals-left">
+        <!-- H-BRAKE SLIDER -->
+        <div class="pedal-slider" id="slider-hbrake">
+          <div class="pedal-fill" id="fill-hbrake"></div>
+          <div class="pedal-header">
+            <span class="pedal-label">H-BRAKE</span>
+            <span class="pedal-val" id="val-hbrake">0</span>
+          </div>
+        </div>
+
+        <!-- CLUTCH SLIDER -->
+        <div class="pedal-slider" id="slider-clutch">
+          <div class="pedal-fill" id="fill-clutch"></div>
+          <div class="pedal-header">
+            <span class="pedal-label">CLUTCH</span>
+            <span class="pedal-val" id="val-clutch">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER COCKPIT: STEERING ARC & READOUT -->
+      <div class="cockpit-center custom-movable" id="grp-cockpit">
+        <!-- Semi-circular Steering Arc Gauge -->
+        <div class="steering-arc-container" id="steering-touch-area">
+          <svg class="steering-arc-svg" viewBox="0 0 220 130">
+            <!-- Background Arc Track -->
+            <path class="arc-track" d="M 25 115 A 85 85 0 0 1 195 115" fill="none" stroke="#262626" stroke-width="16" stroke-linecap="round"/>
+            <!-- Active Steering Indicator Marker -->
+            <circle class="arc-indicator-dot" id="arc-dot" cx="110" cy="30" r="7" fill="#FFFFFF"/>
+          </svg>
+
+          <!-- Degree and Direction Display -->
+          <div class="degree-display-wrap">
+            <span class="degree-number" id="degree-number">0°</span>
+            <span class="degree-side" id="degree-side"></span>
+          </div>
+        </div>
+
+        <!-- Mode Toggle Pill -->
+        <button class="btn-mode-pill" id="btn-mode-pill">
+          • RACEPAD •
+        </button>
+
+        <!-- Cockpit Meta Row: Lock & Live Gyro Status -->
+        <div class="cockpit-meta-row">
+          <button class="btn-lock-icon" id="btn-steering-lock" title="Lock / Unlock Steering">
+            <svg id="lock-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round">
+              <rect x="5" y="11" width="14" height="10" rx="2"/>
+              <path id="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </button>
+
+          <button class="sensor-indicator" id="sensor-indicator" title="Sensor Status - Tap to calibrate or switch to HTTPS">
+            <span class="sensor-indicator-dot" id="sensor-indicator-dot"></span>
+            <span id="sensor-indicator-text">GYRO READY</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: BRAKE & SPEED (THROTTLE) PEDAL SLIDERS -->
+      <div class="pedals-wing right-pedals custom-movable" id="grp-pedals-right">
+        <!-- BRAKE SLIDER -->
+        <div class="pedal-slider" id="slider-brake">
+          <div class="pedal-fill brake-fill" id="fill-brake"></div>
+          <div class="pedal-header">
+            <span class="pedal-label">BRAKE</span>
+            <span class="pedal-val" id="val-brake">0</span>
+          </div>
+        </div>
+
+        <!-- SPEED SLIDER -->
+        <div class="pedal-slider" id="slider-speed">
+          <div class="pedal-fill speed-fill" id="fill-speed"></div>
+          <div class="pedal-header">
+            <span class="pedal-label">SPEED</span>
+            <span class="pedal-val" id="val-speed">0</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GAMEPAD ALTERNATIVE VIEW -->
+    <div id="gamepad-view" class="hidden-view">
+      <!-- Left Quadrant Layout Wrapper (Stick and Triggers move/resize independently) -->
+      <div class="pad-quadrant left" id="grp-pad-left">
+        <div class="stick-outer custom-movable" id="stick-left-outer">
+          <div class="stick-thumb" id="stick-left-thumb"></div>
+        </div>
+        <div class="trigger-row custom-movable" id="grp-triggers-left">
+          <button class="btn-trigger" id="btn-lt">LT</button>
+          <button class="btn-trigger" id="btn-lb">LB</button>
+        </div>
+      </div>
+
+      <!-- Center Gamepad Controls -->
+      <div class="pad-center custom-movable" id="grp-pad-center">
+        <button class="btn-ctrl-pad" id="btn-pad-back">BACK</button>
+        <button class="btn-mode-pill" id="btn-mode-pill-pad">• GAMEPAD •</button>
+        <button class="btn-ctrl-pad" id="btn-pad-start">START</button>
+      </div>
+
+      <!-- Right Quadrant Layout Wrapper (Triggers and Stick move/resize independently) -->
+      <div class="pad-quadrant right" id="grp-pad-right">
+        <div class="trigger-row custom-movable" id="grp-triggers-right">
+          <button class="btn-trigger" id="btn-rb">RB</button>
+          <button class="btn-trigger" id="btn-rt">RT</button>
+        </div>
+        <div class="stick-outer custom-movable" id="stick-right-outer">
+          <div class="stick-thumb" id="stick-right-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: AUX CONTROLS, D-PAD, ARRANGE, ABXY CLUSTER, CAM, SETUP -->
+    <footer class="bottom-bar">
+
+      <!-- Left Group: LIGHTS & HORN -->
+      <div class="bottom-group aux-left custom-movable" id="grp-aux-left">
+        <div class="labeled-btn-wrap">
+          <button class="circle-btn" id="btn-lights">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M12 5a7 7 0 0 0 0 14"/>
+              <path d="M6 7l-3-1M6 12H2M6 17l-3 1"/>
+            </svg>
+          </button>
+          <span class="btn-caption">LIGHTS</span>
+        </div>
+
+        <div class="labeled-btn-wrap">
+          <button class="circle-btn" id="btn-horn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+          <span class="btn-caption">HORN</span>
+        </div>
+      </div>
+
+      <!-- D-PAD CLUSTER -->
+      <div class="dpad-cluster custom-movable" id="grp-dpad">
+        <button class="dpad-btn dpad-up" id="btn-dpad-up">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M18 15l-6-6-6 6"/>
+          </svg>
+        </button>
+        <div class="dpad-mid-row">
+          <button class="dpad-btn dpad-left" id="btn-dpad-left">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button class="dpad-btn dpad-down" id="btn-dpad-down">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <button class="dpad-btn dpad-right" id="btn-dpad-right">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTER: ARRANGE BUTTON -->
+      <div class="bottom-group center-arrange">
+        <div class="labeled-btn-wrap">
+          <button class="circle-btn" id="btn-arrange">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <span class="btn-caption">ARRANGE</span>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS CLUSTER (Y, X, A, B) -->
+      <div class="action-cluster custom-movable" id="grp-action">
+        <button class="action-btn act-y" id="btn-act-y">Y</button>
+        <div class="action-bottom-row">
+          <button class="action-btn act-x" id="btn-act-x">X</button>
+          <button class="action-btn act-a" id="btn-act-a">A</button>
+          <button class="action-btn act-b" id="btn-act-b">B</button>
+        </div>
+      </div>
+
+      <!-- Right Group: CAM & SETUP -->
+      <div class="bottom-group aux-right custom-movable" id="grp-aux-right">
+        <div class="labeled-btn-wrap">
+          <button class="circle-btn" id="btn-cam">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="12" cy="12" r="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <span class="btn-caption">CAM</span>
+        </div>
+
+        <div class="labeled-btn-wrap">
+          <button class="circle-btn" id="btn-setup">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <span class="btn-caption">SETUP</span>
+        </div>
+      </div>
+
+    </footer>
+
+  </div>
+
+  <!-- CONNECTION MODAL -->
+  <div class="modal-overlay" id="modal-connect" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><img src="/assets/logo.svg?v=3" alt="" style="width:20px; height:20px;"><span>CONNECT TO PC</span></h3>
+        <button class="modal-close" id="btn-close-connect-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="status-badge" id="modal-status-badge">
+          <span class="badge-dot" id="badge-dot"></span>
+          <span id="badge-text">CHECKING CONNECTION...</span>
+        </div>
+
+        <div class="form-group">
+          <label>PC Host IP Address</label>
+          <input type="text" id="input-pc-ip" placeholder="e.g. 172.20.110.143 or 192.168.1.5">
+          <div id="quick-ip-container" style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>HTTP / WebSocket Port</label>
+          <input type="number" id="input-pc-port" value="8080">
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-action-primary" id="btn-action-connect">CONNECT</button>
+          <button class="btn-action-secondary" id="btn-action-test-ping">TEST PING</button>
+        </div>
+
+        <!-- Connection Tips -->
+        <div class="troubleshoot-box">
+          <div class="troubleshoot-title">Troubleshooting Connection:</div>
+          <p><strong>1. College/Campus Wi-Fi (AP Isolation):</strong> Campus Wi-Fi blocks phone-to-PC connections. Turn on <em>Mobile Hotspot</em> on your phone or PC, or plug in a USB cable with <em>USB Tethering</em>.</p>
+          <p><strong>2. Motion Sensor Access:</strong> Mobile Chrome requires HTTPS or PWA. Tap "Install App" in your browser menu or use HTTPS.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP / PREFERENCES MODAL -->
+  <div class="modal-overlay" id="modal-setup" style="display: none;">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 style="display:flex; align-items:center; gap:8px;"><img src="/assets/logo.svg?v=3" alt="" style="width:20px; height:20px;"><span>CONTROLLER SETTINGS &amp; CUSTOMIZATION</span></h3>
+        <button class="modal-close" id="btn-close-setup-modal" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="tab-btn-sens" data-tab="tab-sens">SENSITIVITY</button>
+        <button class="tab-btn" id="tab-btn-sizes" data-tab="tab-sizes">KEY SIZES</button>
+        <button class="tab-btn" id="tab-btn-remap" data-tab="tab-remap">KEY REMAP</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: SENSITIVITIES & CURVES -->
+        <div class="tab-pane active" id="tab-sens">
+          <label class="form-toggle-row" for="chk-haptics">
+            <span>Button Click Vibration (On / Off)</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="chk-haptics" checked>
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <div class="form-group">
+            <label>Vibration Intensity</label>
+            <select id="select-haptic-strength">
+              <option value="off">Off (Disabled)</option>
+              <option value="soft">Soft Pulse (10ms)</option>
+              <option value="medium" selected>Medium Feedback (20ms)</option>
+              <option value="strong">Strong Punch (35ms)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Steering Sensitivity (Max Tilt)</label>
+            <select id="select-steer-range">
+              <option value="60">60° (Quick / ±30° tilt)</option>
+              <option value="90" selected>90° (Balanced / ±45° tilt - Recommended)</option>
+              <option value="120">120° (Wide / ±60° tilt)</option>
+              <option value="180">180° (Fine Sim / ±90° tilt)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Center Deadzone (<span id="txt-deadzone">2%</span>)</label>
+            <input type="range" id="range-deadzone" min="0" max="15" value="2">
+          </div>
+
+          <div class="form-group">
+            <label>Steering Linearity (<span id="txt-linearity">1.15</span>)</label>
+            <input type="range" id="range-linearity" min="100" max="200" value="115">
+          </div>
+
+          <div class="form-group">
+            <label>Thumbstick Look Sensitivity (<span id="txt-stick-sens">1.0x</span>)</label>
+            <input type="range" id="range-stick-sens" min="50" max="250" value="100">
+          </div>
+
+          <div class="form-group">
+            <label>Thumbstick Deadzone (<span id="txt-stick-deadzone">4%</span>)</label>
+            <input type="range" id="range-stick-deadzone" min="0" max="20" value="4">
+          </div>
+
+          <div class="form-group">
+            <label>Thumbstick Aiming Mode</label>
+            <select id="select-stick-origin-mode">
+              <option value="relative" selected>Dynamic Touch Origin (Sniper & Aim Friendly - Zero Initial Jump)</option>
+              <option value="fixed">Fixed Ring Center (Classic Arcade Stick)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Throttle Response Curve</label>
+            <select id="select-throttle-curve">
+              <option value="linear" selected>Linear (1:1 Standard)</option>
+              <option value="sport">Sport / Fast Ramp (Instant punch)</option>
+              <option value="smooth">Smooth Sim (Feathered precision)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Brake Response Curve</label>
+            <select id="select-brake-curve">
+              <option value="linear" selected>Linear (1:1 Standard)</option>
+              <option value="instant">Instant Stiff (Immediate lock)</option>
+              <option value="smooth">Smooth Progressive (Trail braking)</option>
+            </select>
+          </div>
+
+          <label class="form-toggle-row" for="chk-invert-steer">
+            <span>Invert Steering Axis</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="chk-invert-steer">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- TAB 2: KEY SIZES & LAYOUT -->
+        <div class="tab-pane" id="tab-sizes" style="display: none;">
+          <div class="form-group">
+            <label style="color: var(--accent-color); font-weight: 700;">Customize Individual Button / Control:</label>
+            <select id="select-individual-control" class="remap-select">
+              <optgroup label="Triggers & Bumpers (Paired Groups)">
+                <option value="grp-triggers-right">Right Triggers Group (RB + RT)</option>
+                <option value="grp-triggers-left">Left Triggers Group (LT + LB)</option>
+              </optgroup>
+              <optgroup label="Thumb Joysticks (Independent)">
+                <option value="stick-left-outer">Left Thumbstick</option>
+                <option value="stick-right-outer">Right Thumbstick</option>
+              </optgroup>
+              <optgroup label="Pedals & Sliders">
+                <option value="slider-speed" selected>Accelerate / Speed Slider</option>
+                <option value="slider-brake">Brake Slider</option>
+                <option value="slider-hbrake">Handbrake Slider</option>
+                <option value="slider-clutch">Clutch Slider</option>
+              </optgroup>
+              <optgroup label="Action Buttons">
+                <option value="btn-act-a">Button A</option>
+                <option value="btn-act-b">Button B</option>
+                <option value="btn-act-x">Button X</option>
+                <option value="btn-act-y">Button Y</option>
+              </optgroup>
+              <optgroup label="Shifters & Aux Controls">
+                <option value="btn-gear-up">Gear Up Button</option>
+                <option value="btn-gear-down">Gear Down Button</option>
+                <option value="btn-lights">Lights Button</option>
+                <option value="btn-horn">Horn Button</option>
+                <option value="btn-cam">Camera View Button</option>
+              </optgroup>
+              <optgroup label="Clusters & HUD">
+                <option value="grp-dpad">D-Pad Cluster</option>
+                <option value="grp-cockpit">Cockpit Gauge Arc</option>
+                <option value="grp-pad-center">Gamepad Center Controls</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="margin: 0;">Selected Control Scale (<span id="txt-individual-scale">100%</span>)</label>
+              <button id="btn-reset-single-size" class="btn-ctrl-pad" type="button" style="padding: 3px 10px; font-size: 11px; cursor: pointer;">Reset Control</button>
+            </div>
+            <input type="range" id="range-individual-scale" min="50" max="180" value="100">
+          </div>
+
+          <div class="form-group" style="margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+            <label>Master Screen Scale (<span id="txt-btn-scale">100%</span>)</label>
+            <input type="range" id="range-btn-scale" min="70" max="140" value="100">
+          </div>
+
+          <button class="btn-action-primary" id="btn-open-layout-editor" type="button" style="margin-top: 14px; width: 100%; font-weight: 800; cursor: pointer;">
+            OPEN ON-SCREEN DRAG & EDIT LAYOUT
+          </button>
+          <button class="btn-action-secondary" id="btn-reset-layout" type="button" style="margin-top: 8px; width: 100%; cursor: pointer;">
+            RESET ALL POSITIONS & SIZES
+          </button>
+        </div>
+
+        <!-- TAB 3: KEY REMAPPING -->
+        <div class="tab-pane" id="tab-remap" style="display: none;">
+          <div class="form-group">
+            <label>Preset Gameplay Profile</label>
+            <select id="select-remap-preset">
+              <option value="default" selected>Standard Sim Racing (Factory)</option>
+              <option value="arcade">Arcade / NFS (Handbrake on A, Drift)</option>
+              <option value="shooter">Combat & Action (RT Attack, LT Aim)</option>
+              <option value="custom">Custom Configuration</option>
+            </select>
+          </div>
+
+          <div class="remap-grid">
+            <div class="remap-item">
+              <label>Button A</label>
+              <select id="select-map-a" class="remap-select">
+                <option value="a" selected>A Button (Select / Action)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="b">B Button (Back / Drift)</option>
+                <option value="x">X Button (Action)</option>
+                <option value="y">Y Button (Nitro / Boost)</option>
+                <option value="rb">RB (Gear Up)</option>
+                <option value="lb">LB (Gear Down)</option>
+                <option value="rt">RT (Accelerate)</option>
+                <option value="lt">LT (Brake)</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Button B</label>
+              <select id="select-map-b" class="remap-select">
+                <option value="b" selected>B Button (Cancel / Nitro)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="a">A Button (Select)</option>
+                <option value="x">X Button (Action)</option>
+                <option value="y">Y Button (Boost)</option>
+                <option value="rb">RB (Gear Up)</option>
+                <option value="lb">LB (Gear Down)</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Button X</label>
+              <select id="select-map-x" class="remap-select">
+                <option value="x" selected>X Button (Reset Car / Action)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="a">A Button</option>
+                <option value="b">B Button</option>
+                <option value="y">Y Button</option>
+                <option value="cam">Camera View</option>
+                <option value="horn">Horn</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Button Y</label>
+              <select id="select-map-y" class="remap-select">
+                <option value="y" selected>Y Button (Lights / Boost)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="x">X Button</option>
+                <option value="a">A Button</option>
+                <option value="b">B Button</option>
+                <option value="horn">Horn</option>
+                <option value="lights">Lights</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Right Trigger (RT)</label>
+              <select id="select-map-rt" class="remap-select">
+                <option value="rt" selected>RT (Accelerate / Attack)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="rb">RB (Bumper)</option>
+                <option value="y">Y Button</option>
+                <option value="a">A Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Left Trigger (LT)</label>
+              <select id="select-map-lt" class="remap-select">
+                <option value="lt" selected>LT (Brake / Aim)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="lb">LB (Bumper)</option>
+                <option value="x">X Button</option>
+                <option value="b">B Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Right Bumper (RB)</label>
+              <select id="select-map-rb" class="remap-select">
+                <option value="rb" selected>RB (Gear Up / Bumper)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="rt">RT (Trigger)</option>
+                <option value="y">Y Button</option>
+                <option value="a">A Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Left Bumper (LB)</label>
+              <select id="select-map-lb" class="remap-select">
+                <option value="lb" selected>LB (Gear Down / Bumper)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="lt">LT (Trigger)</option>
+                <option value="x">X Button</option>
+                <option value="b">B Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Gear Up Shifter</label>
+              <select id="select-map-gearup" class="remap-select">
+                <option value="rb" selected>RB (Shift Up / Gear Up)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="rt">RT (Throttle)</option>
+                <option value="y">Y Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Gear Down Shifter</label>
+              <select id="select-map-geardown" class="remap-select">
+                <option value="lb" selected>LB (Shift Down / Gear Down)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="lt">LT (Brake)</option>
+                <option value="x">X Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Handbrake Slider</label>
+              <select id="select-map-hbrake" class="remap-select">
+                <option value="handbrake" selected>Handbrake (Drift / E-Brake)</option>
+                <option value="a">A Button</option>
+                <option value="b">B Button</option>
+                <option value="x">X Button</option>
+                <option value="lt">LT (Brake)</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Headlights Button</label>
+              <select id="select-map-lights" class="remap-select">
+                <option value="lights" selected>Headlights (Lights)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="y">Y Button</option>
+                <option value="horn">Horn</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Horn Button</label>
+              <select id="select-map-horn" class="remap-select">
+                <option value="horn" selected>Horn (Thumbstick Click)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="x">X Button</option>
+                <option value="b">B Button</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+
+            <div class="remap-item">
+              <label>Camera Button</label>
+              <select id="select-map-cam" class="remap-select">
+                <option value="cam" selected>Camera View (Change View)</option>
+                <option value="handbrake">Handbrake (Drift / E-Brake)</option>
+                <option value="back">Back / Select</option>
+                <option value="start">Start Menu</option>
+                <option value="none">Disabled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch Ripple & Particle Spark FX Canvas -->
+  <canvas id="touch-effects-canvas"></canvas>
+
+  <script src="/js/phone.js?v=3.7"></script>
+</body>
+</html>
