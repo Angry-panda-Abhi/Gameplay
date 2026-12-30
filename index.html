@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gameplay v2.0.5 — Phone Steering Wheel &amp; PC Game Controller</title>
+  <style>
+    :root {
+      --bg: #07080A;
+      --surface: #0E1015;
+      --surface-2: #141820;
+      --stroke: #242A36;
+      --stroke-strong: #364052;
+      --text: #F4F6FA;
+      --muted: #A7B1C2;
+      --accent: #EF4444;
+      --accent-hover: #DC2626;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.13);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --blue: #38BDF8;
+      --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body[data-theme="light"] {
+      --bg: #F3F5F8;
+      --surface: #FFFFFF;
+      --surface-2: #EAEEF4;
+      --stroke: #CFD7E3;
+      --stroke-strong: #9AA7BC;
+      --text: #0F172A;
+      --muted: #475569;
+      --accent: #DC2626;
+      --accent-hover: #B91C1C;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.10);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --blue: #0284C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border: 1px solid var(--stroke);
+      background: var(--surface-2);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .theme-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--stroke-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Hero Card */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      border-left: 4px solid var(--accent);
+      padding: 28px 26px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      font-size: 16.5px;
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .trust-chip {
+      padding: 5px 11px;
+      border: 1px solid var(--stroke);
+      background: var(--surface-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Primary 3-Platform Download Grid */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .dl-card {
+      border: 1px solid var(--stroke-strong);
+      background: var(--surface-2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .dl-card.recommended {
+      border-color: var(--accent);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .dl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dl-platform {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .dl-badge {
+      padding: 3px 9px;
+      border: 1px solid var(--stroke);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dl-card.recommended .dl-badge {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dl-detail {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .dl-file {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 18px;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-align: center;
+      transition: background-color 0.15s ease;
+    }
+    .dl-btn:hover {
+      background: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    .dl-btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--stroke-strong);
+    }
+    .dl-btn.secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dl-alt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--stroke);
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .hero-notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--amber);
+      border-left: 5px solid var(--amber);
+      background: var(--amber-soft);
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    .hero-notice-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      background: var(--amber);
+      color: #07080A;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .hero-notice-link {
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid var(--amber);
+      background: var(--surface);
+      padding: 6px 12px;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .hero-notice-link:hover {
+      background: var(--amber);
+      color: #07080A;
+      text-decoration: none;
+    }
+
+    /* Section Headings */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-highlight {
+      border: 2px solid var(--amber);
+      border-left: 6px solid var(--amber);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.14);
+    }
+
+    .warn-eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--amber);
+      color: #07080A;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    kbd.key-chip {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid var(--stroke-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Security / Warning Guide Cards */
+    .warn-banner {
+      padding: 14px 16px;
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      border: 1px solid var(--stroke);
+      background: var(--surface-2);
+      padding: 18px;
+    }
+
+    .info-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .step-list li {
+      padding: 8px 10px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+    }
+
+    .why-safe {
+      padding: 10px 12px;
+      border: 1px solid var(--green);
+      background: var(--green-soft);
+      font-size: 14.5px;
+    }
+
+    .safe-proof-card {
+      margin-top: 16px;
+      border: 1.5px solid var(--green);
+      border-left: 5px solid var(--green);
+      background: var(--green-soft);
+      padding: 16px 18px;
+    }
+
+    .safe-proof-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .safe-proof-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      font-size: 14.5px;
+    }
+
+    .safe-proof-item {
+      padding: 8px 10px;
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+    }
+
+    /* 3-Step Setup Grid */
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-box {
+      border: 1px solid var(--stroke);
+      background: var(--surface-2);
+      padding: 16px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 10px;
+    }
+
+    .step-box h4 {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .step-box p {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Games & Modes Strip */
+    .games-strip {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .games-strip strong { color: var(--text); }
+
+    /* Expandable Other Platforms & Verification */
+    details.other-dl {
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    details.other-dl summary {
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 700;
+      list-style: none;
+    }
+    details.other-dl summary::after {
+      content: " +";
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+    details.other-dl[open] summary::after {
+      content: " -";
+    }
+
+    .other-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14.5px;
+    }
+    .other-table th,
+    .other-table td {
+      border: 1px solid var(--stroke);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .other-table th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+
+    pre.cmd-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--stroke);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      overflow-x: auto;
+      color: var(--blue);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .dl-grid, .two-col, .three-col, .safe-proof-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding: 20px 16px; }
+      .section { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">GP</div>
+        <div>
+          <div class="brand-title">GAMEPLAY</div>
+          <div class="brand-sub">Wireless Steering Wheel &amp; PC Game Controller</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="ver-pill">Latest: v2.0.5</span>
+        <a class="pill" href="https://github.com/Angry-panda-Abhi/Gameplay/releases/latest">GitHub Releases</a>
+        <button type="button" class="theme-btn" id="btn-theme">Light Mode</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Turn Your Phone Into a PC Steering Wheel &amp; Controller</h1>
+      <p class="hero-desc">
+        Play PC racing sims, Steam games, browser racers, and emulators using your phone's motion steering, customizable touch buttons, and crash vibration feedback. Runs 100% locally between your phone and PC.
+      </p>
+      <div class="trust-row">
+        <span class="trust-chip">100% Free</span>
+        <span class="trust-chip">Zero Ads &amp; Zero Accounts</span>
+        <span class="trust-chip">Works Offline (Wi-Fi / Hotspot / USB)</span>
+        <span class="trust-chip">Up to 4 Players Locally</span>
+      </div>
+
+      <p style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">
+        Step 1 — Pick ONE installer for your PC (Windows or Linux) and ONE app for your Android phone:
+      </p>
+
+      <div class="dl-grid">
+        <article class="dl-card" id="card-win">
+          <div>
+            <div class="dl-head">
+              <span class="dl-platform">Windows 10 / 11 PC</span>
+              <span class="dl-badge" id="badge-win">PC Installer</span>
+            </div>
+            <p class="dl-detail">
+              1-click installer for Windows. Sets up virtual Xbox 360 / Keyboard controls, Wi-Fi firewall rule, and Desktop shortcut automatically.
+            </p>
+            <p class="dl-file" id="win-filename">GameplaySetup-2.0.5-win64.exe</p>
+          </div>
+          <a
+            id="btn-dl-win"
+            class="dl-btn"
+            href="https://github.com/Angry-panda-Abhi/Gameplay/releases/download/v2.0.5/GameplaySetup-2.0.5-win64.exe"
+          >
+            Download for Windows (.exe)
+          </a>
+        </article>
+
+        <article class="dl-card" id="card-linux">
+          <div>
+            <div class="dl-head">
+              <span class="dl-platform">Ubuntu / Linux PC</span>
+              <span class="dl-badge" id="badge-linux">Linux Bundle</span>
+            </div>
+            <p class="dl-detail">
+              Standalone Linux build. Extract, run <code>bash install_uinput.sh</code> once for controller &amp; firewall setup, then start <code>./gameplay --app</code>.
+            </p>
+            <p class="dl-file" id="linux-filename">gameplay-linux-x86_64.tar.gz</p>
+          </div>
+          <a
+            id="btn-dl-linux"
+            class="dl-btn"
+            href="https://github.com/Angry-panda-Abhi/Gameplay/releases/download/v2.0.5/gameplay-linux-x86_64.tar.gz"
+          >
+            Download for Linux (.tar.gz)
+          </a>
+        </article>
+
+        <article class="dl-card" id="card-android">
+          <div>
+            <div class="dl-head">
+              <span class="dl-platform">Android Phone</span>
+              <span class="dl-badge" id="badge-android">Mobile App</span>
+            </div>
+            <p class="dl-detail">
+              Install this on your phone. Auto-discovers your PC over Wi-Fi/Hotspot, includes Scan QR, USB cable play, custom layouts, and rumble.
+            </p>
+            <p class="dl-file" id="apk-filename">Gameplay-2.0.5.apk</p>
+          </div>
+          <a
+            id="btn-dl-android"
+            class="dl-btn"
+            href="https://github.com/Angry-panda-Abhi/Gameplay/releases/download/v2.0.5/Gameplay-2.0.5.apk"
+          >
+            Download Android App (.apk)
+          </a>
+        </article>
+      </div>
+
+      <div class="hero-notice-bar">
+        <div>
+          <span class="hero-notice-badge">READ BEFORE OPENING</span>
+          <span>Expect one normal security popup on first launch (<strong>More info &rarr; Run anyway</strong> on Windows, or <strong>Install anyway</strong> on Android) — here's why it's 100% safe.</span>
+        </div>
+        <a class="hero-notice-link" href="#warnings-guide">Read 10-Sec Guide &darr;</a>
+      </div>
+
+      <div class="dl-alt-row">
+        <span>Using iPhone or don't want to install an app? Pair straight in Chrome/Safari using <strong>QR: HTTPS</strong> inside the PC app.</span>
+        <a href="#other-downloads">Windows Portable ZIP &amp; SHA-256 Checksums &darr;</a>
+      </div>
+    </section>
+
+    <section class="section section-highlight" id="warnings-guide">
+      <div class="warn-eyebrow">IMPORTANT &middot; READ BEFORE OPENING</div>
+      <h2 class="section-title">Read This Before Opening (Normal &amp; Safe Popups)</h2>
+      <p class="section-sub">
+        Do not panic if Windows or Android shows a standard security screen on first launch — here is exactly what appears and why:
+      </p>
+
+      <div class="warn-banner">
+        <strong>Why do these warnings appear?</strong> Microsoft charges annually for commercial Code Signing certificates and shows SmartScreen on every free open desktop <code>.exe</code> without one. Android automatically warns on every <code>.apk</code> installed outside the Google Play Store.
+      </div>
+
+      <div class="two-col">
+        <div class="info-card">
+          <h3>On Windows: "Windows protected your PC"</h3>
+          <ul class="step-list">
+            <li><strong>Step 1:</strong> When the blue SmartScreen window opens, click <kbd class="key-chip">More info</kbd>.</li>
+            <li><strong>Step 2:</strong> Click <kbd class="key-chip">Run anyway</kbd> to start the installer.</li>
+            <li><strong>Step 3:</strong> If Windows Firewall asks for network access, click <kbd class="key-chip">Allow</kbd> (for Private Wi-Fi) so your phone can reach your PC.</li>
+          </ul>
+          <div class="why-safe">
+            <strong>Why it's normal:</strong> SmartScreen pops up only because there is no paid commercial EV certificate yet — not because anything unsafe was found.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>On Android: "File might be harmful / Unknown app"</h3>
+          <ul class="step-list">
+            <li><strong>Step 1:</strong> Your browser warns on any direct <code>.apk</code> from outside Play Store — tap <kbd class="key-chip">Download anyway</kbd>.</li>
+            <li><strong>Step 2:</strong> Allow browser installs once if asked, then tap <kbd class="key-chip">Install</kbd>.</li>
+            <li><strong>Step 3:</strong> If Google Play Protect pauses once, tap <kbd class="key-chip">More details</kbd> &rarr; <kbd class="key-chip">Install anyway</kbd>.</li>
+          </ul>
+          <div class="why-safe">
+            <strong>Why it's safe:</strong> Uses only local Wi-Fi, Camera (QR scan), Motion Sensors &amp; Vibration. Zero access to contacts, photos, SMS, or files.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-top: 16px;">
+        <h3>On Linux (Ubuntu / Fedora / Arch): First-Time Setup</h3>
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Extract <code>gameplay-linux-x86_64.tar.gz</code> and open a terminal inside the extracted folder.</li>
+          <li><strong>Step 2:</strong> Run <code>bash install_uinput.sh</code> once (asks for <code>sudo</code> only to allow virtual gamepads and open local Wi-Fi ports on <code>ufw</code>/<code>firewalld</code>).</li>
+          <li><strong>Step 3:</strong> Launch anytime with <code>./gameplay --app</code> (or from your Applications menu).</li>
+        </ul>
+      </div>
+
+      <div class="safe-proof-card">
+        <h3>Why Gameplay Is 100% Safe &amp; Private</h3>
+        <div class="safe-proof-grid">
+          <div class="safe-proof-item"><strong>Zero Cloud or Tracking:</strong> All steering &amp; button data stays strictly on your own home Wi-Fi, Hotspot, or USB cable.</div>
+          <div class="safe-proof-item"><strong>No Background Processes:</strong> Closing Gameplay or clicking Exit stops everything cleanly with zero hidden startup services.</div>
+          <div class="safe-proof-item"><strong>Random Wi-Fi PIN Every Launch:</strong> A fresh 4-digit PIN protects your PC so strangers on shared Wi-Fi cannot connect.</div>
+          <div class="safe-proof-item"><strong>SHA-256 Verified Builds:</strong> Every release is built automatically on GitHub Actions with public <code>SHA256SUMS.txt</code> checksums.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-to-connect">
+      <h2 class="section-title">Connect &amp; Start Playing in 30 Seconds</h2>
+      <p class="section-sub">Works on home Wi-Fi, Phone Mobile Hotspot (no mobile data used), or wired USB Debugging cable.</p>
+
+      <div class="three-col">
+        <div class="step-box">
+          <span class="step-num">STEP 1</span>
+          <h4>Put Phone &amp; PC on One Network</h4>
+          <p>Connect both to the same Wi-Fi, or turn ON your phone's Personal Hotspot (Mobile Data can stay OFF) and connect your PC to it.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">STEP 2</span>
+          <h4>Scan QR or Enter 4-Digit PIN</h4>
+          <p>Open Gameplay on PC and Phone. Tap <strong>SCAN QR</strong> inside the phone app for instant pairing, or tap your PC name and type the 4-digit PIN.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">STEP 3</span>
+          <h4>Pick Mode &amp; Play Any Game</h4>
+          <p>Leave it on <strong>Xbox 360</strong> for steering wheel &amp; gamepad games, or switch to <strong>Keyboard (WASD)</strong> / <strong>Hybrid</strong> in 1 click.</p>
+        </div>
+      </div>
+
+      <div class="games-strip">
+        <strong>Ready for popular games:</strong> Asphalt, GTA V, Need for Speed, Forza Horizon, Assetto Corsa, Euro Truck Simulator 2, BeamNG.drive, TrackMania, Steam titles, and console emulators (RPCS3, PCSX2, Dolphin).
+      </div>
+    </section>
+
+    <details class="other-dl" id="other-downloads">
+      <summary>Portable Windows ZIP &amp; SHA-256 Verification</summary>
+      <table class="other-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Who needs this?</th>
+            <th>Download</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>gameplay-windows-x64.zip</code></td>
+            <td>Windows users who want a portable folder with no installer</td>
+            <td><a id="link-dl-winzip" href="https://github.com/Angry-panda-Abhi/Gameplay/releases/download/v2.0.5/gameplay-windows-x64.zip">Download Portable ZIP</a></td>
+          </tr>
+          <tr>
+            <td><code>SHA256SUMS.txt</code></td>
+            <td>Optional digital fingerprints to verify file integrity</td>
+            <td><a id="link-dl-sha" href="https://github.com/Angry-panda-Abhi/Gameplay/releases/download/v2.0.5/SHA256SUMS.txt">View Checksums</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <pre class="cmd-box">Windows: certutil -hashfile GameplaySetup-2.0.5-win64.exe SHA256  |  Linux: sha256sum -c SHA256SUMS.txt --ignore-missing</pre>
+    </details>
+
+    <footer>
+      Gameplay v2.0.5 &middot; 100% Local &amp; Private &middot;
+      <a href="https://github.com/Angry-panda-Abhi/Gameplay">Repository Home</a> &middot;
+      <a href="https://github.com/Angry-panda-Abhi/Gameplay/releases/latest">All Release Assets</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var repo = "Angry-panda-Abhi/Gameplay";
+      var btnTheme = document.getElementById("btn-theme");
+      var saved = null;
+      try { saved = localStorage.getItem("gameplay_site_theme"); } catch (_) {}
+      function applyTheme(t) {
+        if (t === "light") {
+          document.body.setAttribute("data-theme", "light");
+          if (btnTheme) btnTheme.textContent = "Dark Mode";
+        } else {
+          document.body.removeAttribute("data-theme");
+          if (btnTheme) btnTheme.textContent = "Light Mode";
+        }
+      }
+      applyTheme(saved || "dark");
+      if (btnTheme) {
+        btnTheme.addEventListener("click", function () {
+          var next = document.body.getAttribute("data-theme") === "light" ? "dark" : "light";
+          applyTheme(next);
+          try { localStorage.setItem("gameplay_site_theme", next); } catch (_) {}
+        });
+      }
+
+      // Highlight the matching platform card for the visitor
+      var ua = (navigator.userAgent || "").toLowerCase();
+      var cardWin = document.getElementById("card-win");
+      var cardLinux = document.getElementById("card-linux");
+      var cardAndroid = document.getElementById("card-android");
+      var badgeWin = document.getElementById("badge-win");
+      var badgeLinux = document.getElementById("badge-linux");
+      var badgeAndroid = document.getElementById("badge-android");
+      if (ua.indexOf("android") !== -1) {
+        if (cardAndroid) cardAndroid.classList.add("recommended");
+        if (badgeAndroid) badgeAndroid.textContent = "For Your Phone";
+      } else if (ua.indexOf("windows") !== -1) {
+        if (cardWin) cardWin.classList.add("recommended");
+        if (badgeWin) badgeWin.textContent = "For Your PC";
+      } else if (ua.indexOf("linux") !== -1) {
+        if (cardLinux) cardLinux.classList.add("recommended");
+        if (badgeLinux) badgeLinux.textContent = "For Your PC";
+      }
+
+      // Progressive check against GitHub Releases API to keep direct download buttons current
+      if (repo.indexOf("__") !== 0 && window.fetch) {
+        fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rel) {
+            if (!rel || !Array.isArray(rel.assets)) return;
+            var tag = String(rel.tag_name || "");
+            var ver = tag.replace(/^[vV]/, "");
+            if (ver) {
+              var vp = document.getElementById("ver-pill");
+              if (vp) vp.textContent = "Latest: v" + ver;
+            }
+            rel.assets.forEach(function (a) {
+              var n = String(a.name || "");
+              var u = String(a.browser_download_url || "");
+              if (!u || u.indexOf("https://github.com/" + repo + "/") !== 0) return;
+              if (n.indexOf("GameplaySetup-") === 0 && n.slice(-4) === ".exe") {
+                var w = document.getElementById("btn-dl-win");
+                var wf = document.getElementById("win-filename");
+                if (w) w.href = u;
+                if (wf) wf.textContent = n;
+              } else if (n.indexOf("Gameplay-") === 0 && n.slice(-4) === ".apk") {
+                var ap = document.getElementById("btn-dl-android");
+                var af = document.getElementById("apk-filename");
+                if (ap) ap.href = u;
+                if (af) af.textContent = n;
+              } else if (n === "gameplay-windows-x64.zip") {
+                var wz = document.getElementById("link-dl-winzip");
+                if (wz) wz.href = u;
+              } else if (n === "gameplay-linux-x86_64.tar.gz") {
+                var lx = document.getElementById("btn-dl-linux");
+                var lf = document.getElementById("linux-filename");
+                if (lx) lx.href = u;
+                if (lf) lf.textContent = n;
+              } else if (n === "SHA256SUMS.txt") {
+                var sh = document.getElementById("link-dl-sha");
+                if (sh) sh.href = u;
+              }
+            });
+          })
+          .catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
