@@ -10,9 +10,9 @@ Download only what you need from **[GitHub Releases](https://github.com/Angry-pa
 
 | File | For | When to Use It |
 | :--- | :--- | :--- |
-| **`GameplaySetup-2.0.5-win64.exe`** | **Windows 10 / 11 PC** *(Recommended)* | Full setup wizard with Desktop/Start Menu icons + automatic virtual controller & Wi-Fi Firewall setup. |
+| **`GameplaySetup-2.0.6-win64.exe`** | **Windows 10 / 11 PC** *(Recommended)* | Full setup wizard with Desktop/Start Menu icons + automatic virtual controller & Wi-Fi Firewall setup. |
 | **`gameplay-windows-x64.zip`** | **Windows 10 / 11 PC** *(Portable)* | No-install version — extract anywhere and double-click `gameplay-tray.exe`. |
-| **`Gameplay-2.0.5.apk`** | **Android Phone** *(Recommended)* | Native Android controller app — auto-discovers your PC, includes built-in `SCAN QR`, USB Debugging cable play, offline layout customization, and auto-updates. |
+| **`Gameplay-2.0.6.apk`** | **Android Phone** *(Recommended)* | Native Android controller app — auto-discovers your PC, includes built-in `SCAN QR`, USB Debugging cable play, offline layout customization, and auto-updates. |
 | **`gameplay-linux-x86_64.tar.gz`** | **Ubuntu / Linux PC** | Extract, run `bash install_uinput.sh` once for controller/firewall permissions, then run `./gameplay --app`. |
 | **`SHA256SUMS.txt`** | **Security Checksums** | Digital fingerprints to verify your download is original and unmodified. |
 
@@ -55,7 +55,7 @@ Gameplay is a free independent open project without paid store/commercial publis
    - **Why it happens:** Windows shows SmartScreen on every new free `.exe` that isn't signed with an expensive commercial EV certificate yet.
    - **How to verify it's genuine:** Check its SHA-256 fingerprint against **`SHA256SUMS.txt`**:
      ```powershell
-     certutil -hashfile GameplaySetup-2.0.5-win64.exe SHA256
+     certutil -hashfile GameplaySetup-2.0.6-win64.exe SHA256
      ```
      Once the hash matches `SHA256SUMS.txt`, click **More info -> Run anyway**.
 
@@ -64,8 +64,8 @@ Gameplay is a free independent open project without paid store/commercial publis
    - **Why it's safe:** Nothing is ever shared outside your Wi-Fi/Hotspot. Click **Allow** (or set Wi-Fi to **Private** / click **ALLOW FIREWALL** in the PC window if prompted).
 
 3. **Android: *"App from unknown source" / Google Play Protect warning***
-   - **Why it happens:** Appears because `Gameplay-2.0.5.apk` comes from GitHub Releases instead of the Google Play Store.
-   - **Why it's safe:** The app only asks for Wi-Fi/Network access, Camera (for `SCAN QR`), Vibration (for tactile & crash rumble), and Motion Sensors. Zero background ads, analytics, accounts, or file access. Verify `Gameplay-2.0.5.apk` against `SHA256SUMS.txt` and choose **Install anyway**.
+   - **Why it happens:** Appears because `Gameplay-2.0.6.apk` comes from GitHub Releases instead of the Google Play Store.
+   - **Why it's safe:** The app only asks for Wi-Fi/Network access, Camera (for `SCAN QR`), Vibration (for tactile & crash rumble), and Motion Sensors. Zero background ads, analytics, accounts, or file access. Verify `Gameplay-2.0.6.apk` against `SHA256SUMS.txt` and choose **Install anyway**.
 
 4. **Android: *Developer Options & "Allow USB debugging?" RSA popup***
    - **Why it happens:** Only appears if you choose **USB Cable Mode (Way 3)** — Android warns whenever enabling Developer Options or linking a PC.
@@ -82,12 +82,26 @@ Gameplay is a free independent open project without paid store/commercial publis
 
 ---
 
-## 4. Quick Controller Modes & Tuning Tips
+## 4. Which Mode Should I Use? (Quick Game & Shooter Guide)
 
-- **Xbox 360 Wheel & Pad (Default):** Ready immediately for Steam, Forza Horizon, Assetto Corsa, BeamNG.drive, ETS2, RPCS3, PCSX2, Dolphin.
-- **3-Pedal Racing Wheel (Windows):** Optional separate Steering + Gas + Brake + Clutch axes for sim racing.
-- **Keyboard (WASD / Arrows) / Keyboard + Mouse:** Switch with 1 click on PC or Phone Settings for offline keyboard-only games or browser games.
-- **Confused by Deadzone / Sensitivity `%`?** Scroll down inside the PC Dashboard to read the built-in **Beginner's Settings, Button Symbols & USB Guide** block.
+| Game Type | PC Output Mode | Phone View & Best Settings |
+| :--- | :--- | :--- |
+| **Racing Sims** *(Forza, Assetto Corsa, ETS2, BeamNG, F1)* | **Xbox 360** *(or **Racing Wheel** on Windows)* | **Racepad** tilt wheel (`1%–3%` gyro deadzone, `90°–360°` angle) |
+| **Arcade Racers** *(Asphalt, NFS, TrackMania)* | **Xbox 360** or **Keyboard WASD** | **Racepad** + turn ON **Digital On/Off Pedals** |
+| **Controller / Co-op / Emulators** *(GTA V, FIFA, Rocket League, WWE, PCSX2, RPCS3)* | **Xbox 360** *(or **Hybrid** for extra WASD keys)* | **Gamepad** (connect 1–4 phones as `P1–P4`) |
+| **Battlegrounds, FPS/TPS & Browser Shooters** | **Keyboard & Mouse (FPS / 3D Games)** | **Gamepad** -> tap **ENABLE SHOOTER CLAW + SWIPE AIM** (invisible right-half swipe pad, **RT** recoil drag, **LT** ADS speed scaling, and optional **Scope Gyro Aim** with adjustable **1€ Filter** `0.0 = Raw` and **Lookahead** `0–16 ms`) |
+
+- **How to Verify Real Latency:** Open the **Telemetry** tab on PC to check Phone <-> PC `p50/p95/p99` RTT, Jitter, Loss %, Wi-Fi Lock state, or run the **240 fps Slow-Mo Flash Test**. Use 5 GHz Wi-Fi, Phone Hotspot, or USB (USB Debugging) if `p99 > 20 ms`. Phone **Volume Up/Down** buttons always remain normal phone volume.
+- **Confused by Deadzone / Sensitivity `%`?** Open the **Guide** tab inside the PC window for visual diagrams and explanations.
+
+### How to Use Shooter / Aim & Shoot Mode (Step-by-Step)
+1. **Pick the Shooter Mode:** On PC, select **Keyboard + Mouse**; on your phone, switch to **Gamepad**. *(In browser 3D shooters, click once inside the game screen on PC to lock the cursor.)*
+2. **Enable Shooter Claw + Swipe Aim:** On your phone, tap **Game Setting (bottom-right) -> Sensitivity -> `ENABLE SHOOTER CLAW + SWIPE AIM`** (activates the invisible right-half Swipe Aim pad, `RT` recoil drag, and fast `A/D` peeking).
+3. **Play With Two Thumbs / Claw:**
+   - **Left Thumb (Left Stick):** Move (`W/A/S/D`).
+   - **Right Thumb (Empty Right Half):** Swipe anywhere on the open right half of the screen to aim/turn.
+   - **Hold & Drag `RT` While Firing:** Hold **`RT`** to shoot and slide your finger slightly down while spraying to control recoil.
+   - **Hold `LT` (ADS / Scope):** Slows aim speed for tighter headshots and activates **Scope Gyro Aim** (tilt phone to fine-tune aim) when set to **`Scope Hold Only (LT)`**.
 
 ---
 
